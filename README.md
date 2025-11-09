@@ -317,8 +317,8 @@ If you use this work in your research, please cite:
 ```bibtex
 @mastersthesis{yourname2024fishing,
   title={Fishing Activity Monitoring: Detection and Classification of Fish Species Using Deep Learning},
-  author={Your Name},
-  year={2024},
+  author={Danish Khan Afridi},
+  year={2025},
   school={University of Hull},
   type={MSc Dissertation}
 }
@@ -326,11 +326,11 @@ If you use this work in your research, please cite:
 
 ## 📧 Contact
 
-**Author:** [Your Name]  
-**Email:** your.email@hull.ac.uk  
+**Author:** [Danish Khan Afridi]  
+**Email:** d.afridi-2024@hull.ac.uk  
 **Institution:** University of Hull  
-**Department:** Computer Science  
-**Supervisor:** [Supervisor Name]  
+**Department:** Artificial Intelligence and Data Science  
+**Supervisor:** [Alex Richings]  
 
 ## 🙏 Acknowledgments
 
