@@ -1,0 +1,260 @@
+# Fish Detection and Classification Training Configuration
+# MSc Dissertation: Fishing Activity Monitoring
+# Author: [Your Name]
+# Date: 2024
+
+# General Settings
+project_name: "fish_detection_classification"
+experiment_name: "baseline_experiment"
+seed: 42
+device: "cuda"  # cuda or cpu
+num_workers: 8
+mixed_precision: true
+use_wandb: true
+use_tensorboard: true
+checkpoint_dir: "./checkpoints"
+log_dir: "./logs"
+
+# Dataset Configuration
+dataset:
+  name: "FishNet"
+  data_dir: "/path/to/fishnet/images"
+  annotations_dir: "/path/to/fishnet/annotations"
+  train_split: 0.7
+  val_split: 0.15
+  test_split: 0.15
+  num_classes: 100
+  
+  # Data Augmentation
+  augmentation:
+    train:
+      use_heavy_augmentation: true
+      use_rag_augmentation: false
+      image_size: 640
+      mosaic_prob: 0.5
+      mixup_prob: 0.2
+      copy_paste_prob: 0.1
+      
+    val:
+      image_size: 640
+      
+  # Dataloader
+  batch_size: 16
+  shuffle_train: true
+  pin_memory: true
+  drop_last: true
+
+# Detection Models Configuration
+detection:
+  # YOLOv8 Configuration
+  yolov8:
+    enabled: true
+    model_size: "s"  # n, s, m, l, x
+    pretrained: true
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    
+    # Training parameters
+    epochs: 100
+    learning_rate: 0.01
+    lr_scheduler: "cosine"
+    warmup_epochs: 3
+    weight_decay: 0.0005
+    momentum: 0.937
+    
+    # Loss weights
+    box_loss_weight: 0.05
+    cls_loss_weight: 0.5
+    dfl_loss_weight: 1.5
+    
+  # Faster R-CNN Configuration
+  faster_rcnn:
+    enabled: true
+    backbone: "resnet50"
+    pretrained: true
+    trainable_layers: 3
+    
+    # RPN parameters
+    rpn_pre_nms_top_n_train: 2000
+    rpn_post_nms_top_n_train: 2000
+    rpn_nms_thresh: 0.7
+    rpn_fg_iou_thresh: 0.7
+    rpn_bg_iou_thresh: 0.3
+    
+    # Training parameters
+    epochs: 50
+    learning_rate: 0.005
+    lr_step_size: 3
+    lr_gamma: 0.1
+    weight_decay: 0.0005
+    momentum: 0.9
+    
+  # DETR Configuration
+  detr:
+    enabled: true
+    num_queries: 100
+    hidden_dim: 256
+    nheads: 8
+    num_encoder_layers: 6
+    num_decoder_layers: 6
+    pretrained: true
+    
+    # Training parameters
+    epochs: 100
+    learning_rate: 0.0001
+    backbone_lr: 0.00001
+    lr_drop: 80
+    weight_decay: 0.0001
+    
+    # Loss coefficients
+    ce_loss_coef: 1
+    bbox_loss_coef: 5
+    giou_loss_coef: 2
+    eos_coef: 0.1
+
+# Classification Models Configuration
+classification:
+  # ResNet50 Configuration
+  resnet50:
+    enabled: true
+    pretrained: true
+    freeze_backbone: true
+    dropout_rate: 0.2
+    
+    # Progressive unfreezing
+    unfreeze_schedule:
+      10: ["layer4"]
+      20: ["layer3", "layer4"]
+      30: ["layer2", "layer3", "layer4"]
+      40: null  # Unfreeze all
+    
+    # Training parameters
+    epochs: 100
+    learning_rate: 0.001
+    min_lr: 0.000001
+    weight_decay: 0.0001
+    label_smoothing: 0.1
+    
+  # EfficientNet-B0 Configuration
+  efficientnet_b0:
+    enabled: true
+    pretrained: true
+    drop_rate: 0.2
+    drop_path_rate: 0.2
+    
+    # EMA configuration
+    use_ema: true
+    ema_decay: 0.9999
+    
+    # Training parameters
+    epochs: 100
+    backbone_lr: 0.0001
+    head_lr: 0.001
+    weight_decay: 0.00001
+    label_smoothing: 0.1
+    warmup_epochs: 5
+    
+    # Advanced training
+    use_mixup: true
+    mixup_alpha: 0.2
+    cutmix_alpha: 0
+    stochastic_depth_rate: 0.2
+
+# Two-Stage Pipeline Configuration
+pipeline:
+  detection_threshold: 0.5
+  classification_threshold: 0.3
+  nms_threshold: 0.4
+  max_detections: 100
+  crop_padding: 0.1
+  batch_inference: true
+  optimize_memory: true
+
+# Training Configuration
+training:
+  # Early stopping
+  early_stopping_patience: 10
+  best_metric_name: "val_accuracy"  # or "val_mAP" for detection
+  maximize_metric: true
+  
+  # Checkpointing
+  save_best_only: false
+  save_frequency: 10  # Save every N epochs
+  keep_last_n_checkpoints: 3
+  
+  # Optimization
+  gradient_clip_value: 1.0
+  gradient_accumulation_steps: 1
+  
+  # Distributed training
+  distributed: false
+  backend: "nccl"
+  world_size: 1
+  rank: 0
+
+# Evaluation Configuration
+evaluation:
+  # Detection metrics
+  detection_metrics:
+    - "mAP_50"
+    - "mAP_75"
+    - "mAP_50_95"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    
+  # Classification metrics
+  classification_metrics:
+    - "accuracy"
+    - "top5_accuracy"
+    - "precision"
+    - "recall"
+    - "f1_score"
+    - "auc_roc"
+    
+  # Visualization
+  save_confusion_matrix: true
+  save_precision_recall_curve: true
+  save_roc_curve: true
+  save_per_class_metrics: true
+
+# HPC Configuration (for Viper cluster)
+hpc:
+  partition: "gpu"
+  nodes: 1
+  gpus_per_node: 1
+  cpus_per_task: 8
+  memory: "32G"
+  time_limit: "48:00:00"
+  module_loads:
+    - "cuda/11.8.0"
+    - "cudnn/8.6.0"
+    - "python/3.9.12"
+  scratch_dir: "/scratch/$USER/fishnet_data"
+
+# Deployment Configuration
+deployment:
+  streamlit:
+    port: 8501
+    max_upload_size_mb: 200
+    enable_cors: false
+    
+  optimization:
+    use_onnx: false
+    use_tensorrt: false
+    quantization: false
+    pruning: false
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  save_to_file: true
+  log_file: "training.log"
+  
+  # Weights & Biases
+  wandb:
+    project: "fish-detection"
+    entity: null  # Your W&B username
+    tags: ["baseline", "fishnet", "two-stage"]
+    notes: "Baseline two-stage pipeline for fish detection and classification"

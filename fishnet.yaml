@@ -1,0 +1,7 @@
+path: /kaggle/input/fishnet-open-images
+train: train/images
+val: val/images
+
+nc: 10  # number of classes
+names: ['tuna', 'salmon', 'cod', 'mackerel', 'herring', 
+        'sardine', 'anchovy', 'bass', 'snapper', 'grouper']
